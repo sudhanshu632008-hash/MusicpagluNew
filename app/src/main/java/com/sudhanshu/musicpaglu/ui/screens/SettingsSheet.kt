@@ -1,7 +1,5 @@
 package com.sudhanshu.musicpaglu.ui.screens
 
-import com.sudhanshu.musicpaglu.ui.components.SettingsElasticCapsule
-
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Timer
@@ -1511,7 +1509,7 @@ fun SettingsScreen(
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
             }
-            SettingsElasticCapsule(title = "Music Paglu")
+            SettingsElasticCapsule(title = com.sudhanshu.musicpaglu.data.settings.CustomBranding.resolvedName())
             val appIconTitle = stringResource(R.string.app_icon)
             row(appIconTitle, "icon", "launcher", "logo") {
                 // Read from the package manager rather than a setting, so it is
