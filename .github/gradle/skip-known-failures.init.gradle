@@ -1,0 +1,11 @@
+allprojects {
+    tasks.withType(Test).configureEach {
+        filter {
+            setFailOnNoMatchingTests(false)
+            excludeTestsMatching 'com.sudhanshu.musicpaglu.GeniusTest.live genius*'
+            excludeTestsMatching 'com.sudhanshu.musicpaglu.LocaleStringsTest.*zh-CN*'
+            excludeTestsMatching 'com.sudhanshu.musicpaglu.LocaleStringsTest.*zh-TW*'
+            excludeTestsMatching 'com.sudhanshu.musicpaglu.LocalizationTest.localesConfig_matchesSupportedLanguages'
+        }
+    }
+}

@@ -1,0 +1,68 @@
+name: Bug Report
+description: Report a crash, playback issue, or unexpected behavior (log required)
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! **A debug log is required** for bug reports—issues submitted without a log attached will be automatically closed until one is added.
+
+        **How to record a log in Dial:**
+        1. Open **Settings → Advanced → Debug Logging** and turn it **on**.
+        2. Reproduce the issue.
+        3. Return to **Settings → Advanced → Debug Logging** and turn it **off** to save or share the log file.
+        4. Attach the saved `.txt` / `.log` file in the **Logs** box below (drag & drop or tap the paperclip icon).
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear, concise description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can we trigger the issue?
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. See error
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Dial version
+      description: Found in Settings → About (e.g. 2.0.2).
+      placeholder: "2.0.2"
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device & Android version
+      placeholder: "e.g. OnePlus 15, Android 16"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Attach the log file from Settings → Advanced → Debug Logging (drag & drop or paste the log text). Issues without a real log attached will be automatically closed.
+      placeholder: "Attach your .txt / .log file here, or paste the log output"
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / screen recording (optional)
+      description: Helpful for visual or UI issues.
+    validations:
+      required: false

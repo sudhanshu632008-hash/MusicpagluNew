@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The same rule as android:usesCleartextTraffic="false" (which this file
+  replaces once it is named in the manifest): no plain http anywhere, except to
+  this device itself (127.0.0.1, localhost). That one exception is what lets a
+  WebDAV server on a computer be reached through `adb reverse` for testing;
+  nothing on the network is reachable over http because of it.
+
+  jellyfin-http.invalid: a name no DNS server resolves (.invalid is reserved
+  for that). Only Dial's Jellyfin client resolves it, to the one Jellyfin
+  server the listener typed with http:// and said yes to after the "not
+  encrypted" warning; see JellyfinHttp. Every other client in the app, and
+  every other address, stays https only.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">jellyfin-http.invalid</domain>
+    </domain-config>
+</network-security-config>

@@ -1,0 +1,439 @@
+package com.sudhanshu.musicpaglu.ui.screens
+
+import com.sudhanshu.musicpaglu.auth.clearSpotifyWebSession
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.HorizontalDivider
+import com.sudhanshu.musicpaglu.sharedui.resources.Res
+import com.sudhanshu.musicpaglu.sharedui.resources.spotify_logo
+import org.jetbrains.compose.resources.painterResource
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.SwitchAccount
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.MaterialTheme
+import com.sudhanshu.musicpaglu.ui.components.IosSwitch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sudhanshu.musicpaglu.R
+import com.sudhanshu.musicpaglu.data.AccountPlan
+import com.sudhanshu.musicpaglu.data.AccountPlanState
+import com.sudhanshu.musicpaglu.ui.components.PlanBadge
+import com.sudhanshu.musicpaglu.data.model.Account
+import com.sudhanshu.musicpaglu.data.monochrome.MonochromeStore
+import com.sudhanshu.musicpaglu.data.settings.AppSettings
+import com.sudhanshu.musicpaglu.ui.components.maskedUsername
+import kotlin.math.roundToInt
+
+@Composable
+fun AccountAndScrobblingScreen(
+    signedIn: Boolean,
+    account: Account?,
+    channelName: String?,
+    onSignIn: () -> Unit,
+    onSwitchChannel: () -> Unit,
+    onSignOut: () -> Unit,
+    onOpenListenBrainzLogin: () -> Unit,
+    onOpenLastfmLogin: () -> Unit,
+    onOpenDiscord: () -> Unit,
+    onOpenSpotify: () -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    val lastfmEnabled by AppSettings.lastfmEnabled.collectAsStateWithLifecycle()
+    val lastfmUsername by AppSettings.lastfmUsername.collectAsStateWithLifecycle()
+    val lastfmSessionKey by AppSettings.lastfmSessionKey.collectAsStateWithLifecycle()
+    val lastfmScrobbleEnabled by AppSettings.lastfmScrobbleEnabled.collectAsStateWithLifecycle()
+    val lastfmNowPlayingEnabled by AppSettings.lastfmNowPlaying.collectAsStateWithLifecycle()
+    val lastfmPrimaryArtistOnly by AppSettings.lastfmPrimaryArtistOnly.collectAsStateWithLifecycle()
+    val scrobbleMinDuration by AppSettings.scrobbleMinDuration.collectAsStateWithLifecycle()
+    val scrobbleDelayPercent by AppSettings.scrobbleDelayPercent.collectAsStateWithLifecycle()
+    val scrobbleDelaySeconds by AppSettings.scrobbleDelaySeconds.collectAsStateWithLifecycle()
+    val listenBrainzEnabled by AppSettings.listenBrainzEnabled.collectAsStateWithLifecycle()
+    val listenBrainzToken by AppSettings.listenBrainzToken.collectAsStateWithLifecycle()
+    val listenBrainzPrimaryArtistOnly by AppSettings.listenBrainzPrimaryArtistOnly.collectAsStateWithLifecycle()
+    val discordToken by AppSettings.discordToken.collectAsStateWithLifecycle()
+    val discordUsername by AppSettings.discordUsername.collectAsStateWithLifecycle()
+    val discordRpcEnabled by AppSettings.discordRpcEnabled.collectAsStateWithLifecycle()
+    val spotifyConnected by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
+    val spotifyAlgorithm by AppSettings.spotifyAlgorithm.collectAsStateWithLifecycle()
+    val spotifyLikeSync by AppSettings.spotifyLikeSync.collectAsStateWithLifecycle()
+    val spotifyPlayedPlaylist by AppSettings.spotifyPlayedPlaylist.collectAsStateWithLifecycle()
+    val spotifyLikesIn by MonochromeStore.spotifyLikesIn.collectAsStateWithLifecycle()
+    val hideUserInfo by AppSettings.hideUserInfo.collectAsStateWithLifecycle()
+    val youtubePremiumAudio by AppSettings.youtubePremiumAudio.collectAsStateWithLifecycle()
+    val addLikesToLibrary by AppSettings.addLikesToLibrary.collectAsStateWithLifecycle()
+    var showPlayedPlaylist by remember { mutableStateOf(false) }
+    // Checked at app start and at sign-in (see AccountPlanState), not when this page opens.
+    val youtubePlan by AccountPlanState.youtube.collectAsStateWithLifecycle()
+    val spotifyPlan by AccountPlanState.spotify.collectAsStateWithLifecycle()
+    if (showPlayedPlaylist) PlayedInDialDialog(onDismiss = { showPlayedPlaylist = false })
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(contentPadding),
+    ) {
+        Text(
+            text = stringResource(R.string.account_integrations),
+            style = MaterialTheme.typography.displayLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
+        )
+
+        // One card: who is signed in, which profile is listening, and the way
+        // out, with the explanation of profiles underneath.
+        SettingsGroup(
+            header = stringResource(R.string.youtube_music),
+            topSpacing = 0.dp,
+        ) {
+            AccountCard(
+                signedIn = signedIn,
+                account = account,
+                onSignIn = onSignIn,
+                onClick = onSwitchChannel,
+                grouped = true,
+                plan = youtubePlan,
+            )
+            if (signedIn) {
+                FullWidthDivider()
+                SettingsRow(
+                    icon = Icons.Rounded.SwitchAccount,
+                    title = stringResource(R.string.listen_as),
+                    subtitle = channelName ?: stringResource(R.string.default_youtube_profile),
+                    onClick = onSwitchChannel,
+                )
+                // Only a signed-in Premium session is offered the higher Opus rung, so the
+                // switch is shown once the plan is known: usable for Premium, greyed out and
+                // off for a free account.
+                if (youtubePlan == AccountPlan.PREMIUM || youtubePlan == AccountPlan.FREE) {
+                    val premium = youtubePlan == AccountPlan.PREMIUM
+                    RowDivider()
+                    SettingsRow(
+                        icon = Icons.Rounded.AutoAwesome,
+                        title = stringResource(R.string.youtube_premium_audio),
+                        subtitle = stringResource(
+                            if (premium) R.string.youtube_premium_audio_subtitle else R.string.youtube_premium_audio_needs_premium,
+                        ),
+                        enabled = premium,
+                        trailing = {
+                            IosSwitch(
+                                checked = premium && youtubePremiumAudio,
+                                onCheckedChange = { if (premium) AppSettings.setYoutubePremiumAudio(it) },
+                                enabled = premium,
+                            )
+                        },
+                        onClick = { AppSettings.setYoutubePremiumAudio(!youtubePremiumAudio) },
+                    )
+                }
+                RowDivider()
+                SettingsRow(
+                    icon = Icons.Rounded.LibraryAdd,
+                    title = stringResource(R.string.add_likes_to_library),
+                    subtitle = stringResource(R.string.add_likes_to_library_subtitle),
+                    trailing = {
+                        IosSwitch(checked = addLikesToLibrary, onCheckedChange = AppSettings::setAddLikesToLibrary)
+                    },
+                    onClick = { AppSettings.setAddLikesToLibrary(!addLikesToLibrary) },
+                )
+                FullWidthDivider()
+                DestructiveRow(label = stringResource(R.string.sign_out), danger = true, onClick = onSignOut)
+            }
+        }
+
+        SettingsGroup(
+            header = stringResource(R.string.spotify),
+        ) {
+            SettingsRow(
+                iconPainter = painterResource(Res.drawable.spotify_logo),
+                title = stringResource(R.string.spotify),
+                subtitle = stringResource(
+                    if (spotifyConnected.isNotBlank()) R.string.connected else R.string.tap_to_connect,
+                ),
+                onClick = onOpenSpotify,
+                titleBadge = { PlanBadge(spotifyPlan.takeIf { spotifyConnected.isNotBlank() }) },
+            )
+            if (spotifyConnected.isNotBlank()) {
+                RowDivider()
+                SettingsRow(
+                    icon = Icons.Rounded.GraphicEq,
+                    title = stringResource(R.string.spotify_algorithm),
+                    subtitle = stringResource(R.string.spotify_algorithm_subtitle),
+                    trailing = {
+                        IosSwitch(checked = spotifyAlgorithm, onCheckedChange = AppSettings::setSpotifyAlgorithm)
+                    },
+                    onClick = { AppSettings.setSpotifyAlgorithm(!spotifyAlgorithm) },
+                )
+                RowDivider()
+                SettingsRow(
+                    icon = Icons.Rounded.FavoriteBorder,
+                    title = stringResource(R.string.spotify_like_sync),
+                    subtitle = stringResource(R.string.spotify_like_sync_summary),
+                    trailing = {
+                        IosSwitch(checked = spotifyLikeSync, onCheckedChange = AppSettings::setSpotifyLikeSync)
+                    },
+                    onClick = { AppSettings.setSpotifyLikeSync(!spotifyLikeSync) },
+                )
+                RowDivider()
+                SettingsRow(
+                    icon = Icons.Rounded.FavoriteBorder,
+                    title = stringResource(R.string.spotify_likes_in),
+                    subtitle = stringResource(R.string.spotify_likes_in_summary),
+                    trailing = {
+                        IosSwitch(checked = spotifyLikesIn, onCheckedChange = MonochromeStore::setSpotifyLikesIn)
+                    },
+                    onClick = { MonochromeStore.setSpotifyLikesIn(!spotifyLikesIn) },
+                )
+                RowDivider()
+                SettingsRow(
+                    icon = Icons.Rounded.LibraryMusic,
+                    title = stringResource(R.string.spotify_played_playlist),
+                    subtitle = stringResource(R.string.spotify_played_playlist_summary),
+                    trailing = {
+                        IosSwitch(checked = spotifyPlayedPlaylist, onCheckedChange = AppSettings::setSpotifyPlayedPlaylist)
+                    },
+                    // The switch turns it on; the row opens what it is and how much it keeps.
+                    onClick = { showPlayedPlaylist = true },
+                )
+                FullWidthDivider()
+                DestructiveRow(
+                    label = stringResource(R.string.spotify_disconnect),
+                    danger = true,
+                    onClick = {
+                        clearSpotifyWebSession()
+                        AppSettings.setSpotifySpdcToken("")
+                    },
+                )
+            }
+        }
+
+        MonochromeSection(hideUserInfo = hideUserInfo)
+
+        PlexSection()
+
+        JellyfinSection(hideUserInfo = hideUserInfo)
+
+        SettingsGroup(
+            header = stringResource(R.string.rich_presence),
+        ) {
+            SettingsRow(
+                icon = ImageVector.vectorResource(R.drawable.ic_discord),
+                title = "Discord",
+                subtitle = when {
+                    discordToken.isEmpty() -> stringResource(R.string.tap_to_connect)
+                    !discordRpcEnabled -> stringResource(R.string.connected_presence_off)
+                    discordUsername.isNotEmpty() -> stringResource(R.string.sharing_as, discordUsername.maskedUsername(hideUserInfo))
+                    else -> stringResource(R.string.sharing_listens)
+                },
+                onClick = onOpenDiscord,
+            )
+        }
+
+        if (AppSettings.scrobblingAvailable) {
+            SettingsGroup(
+                header = stringResource(R.string.scrobbling),
+            ) {
+                SettingsRow(
+                    icon = Icons.Rounded.Cloud,
+                    title = "ListenBrainz",
+                    subtitle = if (listenBrainzEnabled && listenBrainzToken.isNotBlank()) {
+                        stringResource(R.string.connected)
+                    } else {
+                        stringResource(R.string.enter_token_to_enable)
+                    },
+                    trailing = {
+                        IosSwitch(
+                            checked = listenBrainzEnabled,
+                            onCheckedChange = { checked ->
+                                if (checked && listenBrainzToken.isBlank()) {
+                                    onOpenListenBrainzLogin()
+                                } else {
+                                    AppSettings.setListenBrainzEnabled(checked)
+                                }
+                            },
+                        )
+                    },
+                    onClick = onOpenListenBrainzLogin,
+                )
+                if (listenBrainzEnabled && listenBrainzToken.isNotBlank()) {
+                    RowDivider()
+                    SettingsRow(
+                        icon = Icons.Rounded.GraphicEq,
+                        title = stringResource(R.string.scrobble_primary_artist_only),
+                        subtitle = stringResource(R.string.scrobble_primary_artist_only_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = listenBrainzPrimaryArtistOnly,
+                                onCheckedChange = AppSettings::setListenBrainzPrimaryArtistOnly,
+                            )
+                        },
+                        onClick = { AppSettings.setListenBrainzPrimaryArtistOnly(!listenBrainzPrimaryArtistOnly) },
+                    )
+                }
+                RowDivider()
+                SettingsRow(
+                    icon = Icons.Rounded.History,
+                    title = "Last.fm",
+                    subtitle = if (lastfmSessionKey.isNotBlank()) {
+                        stringResource(R.string.signed_in_as, lastfmUsername.maskedUsername(hideUserInfo))
+                    } else {
+                        stringResource(R.string.tap_to_sign_in)
+                    },
+                    trailing = {
+                        IosSwitch(
+                            checked = lastfmEnabled,
+                            onCheckedChange = { checked ->
+                                if (checked && lastfmSessionKey.isBlank()) {
+                                    onOpenLastfmLogin()
+                                } else {
+                                    AppSettings.setLastfmEnabled(checked)
+                                }
+                            },
+                        )
+                    },
+                    onClick = {
+                        if (lastfmSessionKey.isNotBlank()) {
+                            AppSettings.setLastfmSessionKey("")
+                            AppSettings.setLastfmUsername("")
+                            AppSettings.setLastfmEnabled(false)
+                            AppSettings.setLastfmScrobbleEnabled(false)
+                            AppSettings.setLastfmNowPlaying(false)
+                        } else {
+                            onOpenLastfmLogin()
+                        }
+                    },
+                )
+                if (lastfmEnabled && lastfmSessionKey.isNotBlank()) {
+                    RowDivider()
+                    SettingsRow(
+                        icon = Icons.Rounded.GraphicEq,
+                        title = stringResource(R.string.scrobble_tracks),
+                        subtitle = stringResource(R.string.scrobble_tracks_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = lastfmScrobbleEnabled,
+                                onCheckedChange = AppSettings::setLastfmScrobbleEnabled,
+                            )
+                        },
+                        onClick = { AppSettings.setLastfmScrobbleEnabled(!lastfmScrobbleEnabled) },
+                    )
+                    RowDivider()
+                    SettingsRow(
+                        icon = Icons.Rounded.GraphicEq,
+                        title = stringResource(R.string.scrobble_primary_artist_only),
+                        subtitle = stringResource(R.string.scrobble_primary_artist_only_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = lastfmPrimaryArtistOnly,
+                                onCheckedChange = AppSettings::setLastfmPrimaryArtistOnly,
+                            )
+                        },
+                        onClick = { AppSettings.setLastfmPrimaryArtistOnly(!lastfmPrimaryArtistOnly) },
+                    )
+                    RowDivider()
+                    SettingsRow(
+                        icon = Icons.Rounded.GraphicEq,
+                        title = stringResource(R.string.now_playing),
+                        subtitle = stringResource(R.string.lastfm_now_playing_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = lastfmNowPlayingEnabled,
+                                onCheckedChange = AppSettings::setLastfmNowPlaying,
+                            )
+                        },
+                        onClick = { AppSettings.setLastfmNowPlaying(!lastfmNowPlayingEnabled) },
+                    )
+                }
+            }
+
+            if (lastfmEnabled && lastfmSessionKey.isNotBlank()) {
+                SettingsGroup(header = stringResource(R.string.scrobble_timing)) {
+                    SliderRow(
+                        icon = Icons.Rounded.Tune,
+                        title = stringResource(R.string.min_song_duration),
+                        subtitle = stringResource(R.string.min_song_duration_subtitle),
+                        value = "${scrobbleMinDuration}s",
+                        sliderValue = scrobbleMinDuration.toFloat(),
+                        onSliderValue = { AppSettings.setScrobbleMinDuration(it.roundToInt()) },
+                        valueRange = 15f..120f,
+                        steps = 20,
+                    )
+                    RowDivider()
+                    SliderRow(
+                        icon = Icons.Rounded.Tune,
+                        title = stringResource(R.string.scrobble_delay),
+                        subtitle = stringResource(R.string.scrobble_delay_subtitle),
+                        value = "${(scrobbleDelayPercent * 100).roundToInt()}%",
+                        sliderValue = scrobbleDelayPercent,
+                        onSliderValue = { AppSettings.setScrobbleDelayPercent(it) },
+                        valueRange = 0.1f..1.0f,
+                        steps = 8,
+                    )
+                    RowDivider()
+                    SliderRow(
+                        icon = Icons.Rounded.Tune,
+                        title = stringResource(R.string.max_delay),
+                        subtitle = stringResource(R.string.max_delay_subtitle),
+                        value = "${scrobbleDelaySeconds}s",
+                        sliderValue = scrobbleDelaySeconds.toFloat(),
+                        onSliderValue = { AppSettings.setScrobbleDelaySeconds(it.roundToInt()) },
+                        valueRange = 30f..300f,
+                        steps = 26,
+                    )
+                }
+            }
+        } else {
+            // Left in place rather than dropped: a section that simply vanishes
+            // reads as a feature that never existed, and this one is coming back.
+            // The rows are dimmed and inert via `enabled = false`.
+            SettingsGroup(
+                header = stringResource(R.string.scrobbling),
+            ) {
+                SettingsRow(
+                    icon = Icons.Rounded.Cloud,
+                    title = "ListenBrainz",
+                    subtitle = stringResource(R.string.back_in_future_version),
+                    enabled = false,
+                )
+                RowDivider()
+                SettingsRow(
+                    icon = Icons.Rounded.History,
+                    title = "Last.fm",
+                    subtitle = stringResource(R.string.back_in_future_version),
+                    enabled = false,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+/** A hairline across the whole card, for setting a destructive row apart from the rows above it. */
+@Composable
+private fun FullWidthDivider() {
+    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+}
