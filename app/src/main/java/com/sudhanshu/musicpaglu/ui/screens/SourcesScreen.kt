@@ -238,7 +238,7 @@ fun SourcesScreen(
                 jioSaavnOffered(contentCountry, java.util.Locale.getDefault().country)
             }
             val fixed = configs.filterNot { it.kind.isUserAdded }
-                // JioSaavn kept visible by default
+                .filter { it.kind != SourceKind.JIOSAAVN || jioSaavnOffered || it.enabled }
                 .sortedBy { it.kind.rank }
 
             val row: @Composable (Int, SourceConfig, (@Composable () -> Unit)?) -> Unit =
@@ -852,11 +852,6 @@ private fun SourceRow(
                 SourceKind.MODULE -> Icons.Rounded.Extension
                 SourceKind.TIDAL -> Icons.Rounded.GraphicEq
                 SourceKind.QOBUZ -> Icons.Rounded.GraphicEq
-                SourceKind.QOBUZ_DIRECT -> Icons.Rounded.GraphicEq
-                SourceKind.LASTBABE -> Icons.Rounded.GraphicEq
-                SourceKind.DEEZER -> Icons.Rounded.GraphicEq
-                SourceKind.BEATPORT -> Icons.Rounded.GraphicEq
-                SourceKind.SOUNDCLOUD -> Icons.Rounded.GraphicEq
                 SourceKind.MONOCHROME -> BitChordIcons.Monochrome
                 SourceKind.JIOSAAVN -> Icons.Rounded.GraphicEq // or some other icon
                 SourceKind.YOUTUBE -> Icons.Rounded.PlayCircle

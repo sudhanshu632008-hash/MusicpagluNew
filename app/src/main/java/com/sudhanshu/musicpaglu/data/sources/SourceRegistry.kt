@@ -535,11 +535,6 @@ object SourceRegistry {
         SourceKind.MODULE -> ModuleSource(config)
         SourceKind.TIDAL -> LosslessSource(config)
         SourceKind.QOBUZ -> LosslessSource(config)
-        SourceKind.QOBUZ_DIRECT -> QobuzDirectSource(config)
-        SourceKind.LASTBABE -> LastBabeSource(config)
-        SourceKind.DEEZER -> DeezerSource(config)
-        SourceKind.BEATPORT -> BeatportSource(config)
-        SourceKind.SOUNDCLOUD -> SoundCloudSource(config)
         SourceKind.MONOCHROME -> MonochromeSource(config)
         SourceKind.JIOSAAVN -> JioSaavnSource(config)
         SourceKind.YOUTUBE -> YouTubeSource(config)
@@ -586,7 +581,7 @@ object SourceRegistry {
             .build()
             .toString()
 
-    private val BUILT_IN_KINDS = listOf(SourceKind.TIDAL, SourceKind.QOBUZ, SourceKind.QOBUZ_DIRECT, SourceKind.LASTBABE, SourceKind.DEEZER, SourceKind.BEATPORT, SourceKind.SOUNDCLOUD, SourceKind.MONOCHROME, SourceKind.JIOSAAVN, SourceKind.YOUTUBE)
+    private val BUILT_IN_KINDS = listOf(SourceKind.TIDAL, SourceKind.QOBUZ, SourceKind.MONOCHROME, SourceKind.JIOSAAVN, SourceKind.YOUTUBE)
 
     private const val KEY_SOURCES = "sources"
     /** One-shot migration: existing users must explicitly opt in again. */

@@ -84,7 +84,7 @@ fun rememberAmbientBlobs(
         LaunchedEffect(Unit) {
             val start = withFrameNanos { it } - (phase.floatValue * AMBIENT_CYCLE_MS * 1_000_000L).toLong()
             while (true) {
-                delay(AMBIENT_STEP_MS)
+                delay(com.sudhanshu.musicpaglu.data.settings.ThermalGuard.ambientStepMs(AMBIENT_STEP_MS))
                 val now = withFrameNanos { it }
                 phase.floatValue = ((now - start) / 1_000_000L % AMBIENT_CYCLE_MS) / AMBIENT_CYCLE_MS.toFloat()
             }

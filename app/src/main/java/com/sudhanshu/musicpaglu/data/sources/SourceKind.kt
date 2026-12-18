@@ -165,62 +165,6 @@ enum class SourceKind(
         onByDefault = false,
     ),
 
-    /** Built-in Qobuz Direct lossless source (no verification). */
-    QOBUZ_DIRECT(
-        label = "Qobuz Direct",
-        detail = "Direct lossless FLAC from Qobuz worker without verification.",
-        labels = listOf("FLAC", "Hi-Res", "No verify"),
-        needsServer = false,
-        canServeLossless = true,
-        rank = 2,
-        onByDefault = false,
-    ),
-
-    /** Built-in LastBabe lossless FLAC source. */
-    LASTBABE(
-        label = "LastBabe FLAC",
-        detail = "Lossless FLAC backup source with automatic cooldown.",
-        labels = listOf("FLAC", "Lossless", "No account"),
-        needsServer = false,
-        canServeLossless = true,
-        rank = 2,
-        onByDefault = false,
-    ),
-
-    /** Built-in Deezer source via public search + Zarz broker stream. */
-    DEEZER(
-        label = "Deezer",
-        detail = "Deezer catalogue search with lossless/320 playback via Zarz verification.",
-        labels = listOf("FLAC", "320kbps"),
-        needsServer = false,
-        canServeLossless = true,
-        rank = 2,
-        onByDefault = false,
-    ),
-
-    /** Built-in Beatport lossless source via Zarz broker verification. */
-    BEATPORT(
-        label = "Beatport",
-        detail = "Electronic, club and extended mixes from Beatport via Zarz verification.",
-        labels = listOf("FLAC", "AAC", "Electronic"),
-        needsServer = false,
-        canServeLossless = true,
-        rank = 2,
-        onByDefault = false,
-    ),
-
-    /** Built-in SoundCloud public web source. */
-    SOUNDCLOUD(
-        label = "SoundCloud",
-        detail = "Remixes, slowed+reverb and indie tracks from SoundCloud.",
-        labels = listOf("Opus", "MP3", "No account"),
-        needsServer = false,
-        canServeLossless = false,
-        worthPrefetching = true,
-        rank = 3,
-        onByDefault = false,
-    ),
-
     MONOCHROME(
         label = "Monochrome",
         detail = "Lossless FLAC from Monochrome. No account.",
