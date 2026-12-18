@@ -1,5 +1,0 @@
-{
-    global:
-        Java_com_sudhanshu_musicpaglu_playback_audio_bitperfect_*;
-    local: *;
-};
