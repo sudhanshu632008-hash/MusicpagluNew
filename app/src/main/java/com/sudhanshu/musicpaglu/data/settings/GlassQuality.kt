@@ -21,7 +21,7 @@ enum class GlassQuality(val resolution: Float) {
 
     companion object {
         /** What a device has until someone picks: it looks all but the same as [HIGH]. */
-        val DEFAULT = MEDIUM
+        val DEFAULT = LOW
 
         /** The quality saved as [name]; [DEFAULT] where nothing, or nothing known, was saved. */
         fun fromSaved(name: String?): GlassQuality = entries.firstOrNull { it.name == name } ?: DEFAULT

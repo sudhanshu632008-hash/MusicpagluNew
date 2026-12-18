@@ -591,12 +591,12 @@ private val SETTINGS_FIRST_PANE = com.sudhanshu.musicpaglu.ui.screens.SettingsCa
 private const val PAGE_SLIDE_MS = 340
 
 /** Switching tabs: the old page fading out, then the new one fading and growing in. */
-private const val TAB_FADE_OUT_MS = 90
+private const val TAB_FADE_OUT_MS = 55
 
 /** How long Settings takes to fade out over the page it was opened from: half as fast as before (220). Opening is 9/11 of it. */
 private const val SETTINGS_FADE_MS = 440
-private const val TAB_FADE_IN_MS = 220
-private const val TAB_FADE_IN_SCALE = 0.96f
+private const val TAB_FADE_IN_MS = 135
+private const val TAB_FADE_IN_SCALE = 0.985f
 
 
 class MainActivity : AppCompatActivity() {

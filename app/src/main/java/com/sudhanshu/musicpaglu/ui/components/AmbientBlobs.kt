@@ -210,7 +210,7 @@ private const val AMBIENT_CYCLE_MS = 36_000
 private const val AMBIENT_COLOR_FADE_MS = 900
 
 /** How often the blobs move, in ms. */
-private const val AMBIENT_STEP_MS = 80L
+private const val AMBIENT_STEP_MS = 220L
 
 /**
  * A surface colour for cards, fields and bars that sit on the page: a thin,
