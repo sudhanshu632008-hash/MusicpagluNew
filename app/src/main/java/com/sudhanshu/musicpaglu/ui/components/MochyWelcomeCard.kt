@@ -3,10 +3,10 @@ package com.sudhanshu.musicpaglu.ui.components
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.fadeIn
-import androidx.compose.animation.core.fadeOut
-import androidx.compose.animation.core.scaleIn
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,10 +68,6 @@ object MochyWelcomeStore {
     }
 }
 
-/**
- * Mochy-inspired post-logo animated card that asks the listener's name and
- * summarizes their saved listening stats using Music Paglu's active theme & visuals.
- */
 @Composable
 fun MochyWelcomeCard(
     visible: Boolean,
@@ -93,10 +90,13 @@ fun MochyWelcomeCard(
         }
     }
 
-    val buckets = remember { ListeningStats.exportAll() }
-    val totalPlays = remember(buckets) { buckets.sumOf { it.totalPlays } }
-    val totalSeconds = remember(buckets) { buckets.sumOf { it.totalSeconds } }
-    val minutesText = "${totalSeconds / 60} min"
+    val buckets by produceState(initialValue = emptyList(), key1 = visible) {
+        if (visible) {
+            value = runCatching { ListeningStats.exportAll() }.getOrDefault(emptyList())
+        }
+    }
+    val totalPlays = buckets.sumOf { it.totalPlays }
+    val monthsCount = buckets.size
 
     val scheme = MaterialTheme.colorScheme
     val cardBg = if (ambientOn && !throttled) {
@@ -160,7 +160,7 @@ fun MochyWelcomeCard(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         StatPill(label = "Plays", value = totalPlays.toString(), modifier = Modifier.weight(1f))
-                        StatPill(label = "Time", value = minutesText, modifier = Modifier.weight(1f))
+                        StatPill(label = "Months", value = monthsCount.toString(), modifier = Modifier.weight(1f))
                         StatPill(label = "Thermal", value = if (throttled) "Eco" else "Smooth", modifier = Modifier.weight(1f))
                     }
 
